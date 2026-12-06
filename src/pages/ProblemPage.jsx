@@ -7,7 +7,7 @@ import { DifficultyPill, CompanyBadges } from "./ProblemsList.jsx";
 import { useAuth } from "../lib/auth.jsx";
 import { insertSubmission, markSolved as markSolvedInDb } from "../lib/db.js";
 
-const JUDGE0_URL = "https://ce.judge0.com";
+const JUDGE0_URL = (import.meta.env.VITE_JUDGE0_URL || "https://ce.judge0.com").replace(/\/+$/, "");
 
 // Language map. Each entry has Judge0 language ID, file ext, display name,
 // and a `category` used to group entries in the language picker.
@@ -83,7 +83,11 @@ async function judge0Fetch(url, options, attempts = 4) {
     }
     await sleep(800 * (a + 1));
   }
-  throw new Error(last === 429 ? "judge0 is rate-limiting requests (429) — wait a moment and try again" : `judge0 request failed (${last})`);
+  // A 429/502 from the public instance carries no CORS headers, so the browser
+  // reports it as a bare network error ("Failed to fetch") instead of a status.
+  if (last === 429) throw new Error("judge0 is rate-limiting requests (429) — wait a moment and try again");
+  if (typeof last === "string") throw new Error("can't reach the judge — it is likely down or overloaded, not your code. Retry in a minute");
+  throw new Error(`judge0 request failed (${last})`);
 }
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
@@ -632,7 +636,7 @@ export function ResultsView({ results, running }) {
         <div className="text-sm font-semibold mb-1" style={{ color: "#b91c1c" }}>Execution failed</div>
         <div className="text-xs font-mono" style={{ color: "#7f1d1d" }}>{results.message}</div>
         <div className="text-xs mt-2" style={{ color: "var(--text-secondary)" }}>
-          If this persists, the public Judge0 instance may be rate-limiting. Wait a moment and try again.
+          If this persists, the Judge0 instance may be down or rate-limiting. Wait a moment and try again.
         </div>
       </div>
     );

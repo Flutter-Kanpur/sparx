@@ -123,27 +123,15 @@ By default, the app calls `https://ce.judge0.com` — a free, public Judge0 inst
 - **Reliability**: the public instance can be slow or briefly down. Errors on submission ≠ your code is broken; it's usually the public instance.
 - **Not for production**: don't deploy a real platform pointed at this instance.
 
-**If you want unlimited submissions (recommended for serious testing):**
+**If you want reliable, unlimited submissions (do this before running a contest):**
 
-Self-host Judge0 in 5 minutes. You need a Linux box (any cloud VPS or even WSL on Windows):
-
-```bash
-# On the Linux box / VM
-git clone https://github.com/judge0/judge0.git
-cd judge0
-docker compose up -d db redis
-sleep 10
-docker compose up -d
-# Now Judge0 is running at http://your-machine:2358
-```
-
-Then in **`src/pages/ProblemPage.jsx`**, change ONE line:
-
-```js
-const JUDGE0_URL = "http://your-machine:2358";
-```
-
-Restart `npm run dev` and you're now using your own private Judge0. Unlimited submissions.
+Self-host Judge0 on a small VPS behind automatic HTTPS. The full walkthrough, with a
+ready-to-run `docker-compose.yml`, config, and a smoke test, is in
+[`deploy/judge0/README.md`](deploy/judge0/README.md). When it's up, set
+`VITE_JUDGE0_URL=https://judge0.yourdomain.com` in your `.env` and in your host's
+environment variables, then redeploy (Vite bakes the value in at build time). The URL
+must be `https://` when your site is: browsers block calls from an HTTPS page to a
+plain-HTTP API.
 
 ---
 
@@ -252,7 +240,7 @@ Run `npm install` first, then `npm run dev`. The `dev` script is defined in `pac
 Either close whatever is using port 5173, or edit `vite.config.js` and change `port: 5173` to something else.
 
 **Submission errors / "judge0 create failed"**
-99% of the time this is the public Judge0 instance rate-limiting you. Wait 30 seconds. If it persists, self-host Judge0 (instructions above).
+Usually the public Judge0 instance rate-limiting you — or, occasionally, being fully down (every submission returns 502, which browsers surface as "Failed to fetch"). Wait a minute. If it persists, self-host Judge0 (instructions above).
 
 **Compile errors that look weird**
 Each language has a specific version pinned by Judge0:

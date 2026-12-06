@@ -1,0 +1,34 @@
+# Copy to judge0.conf (gitignored) and fill the two passwords — README step 5.
+# Only non-default settings are listed; every key omitted here keeps Judge0's
+# default. Full reference: https://github.com/judge0/judge0/blob/v1.13.1/judge0.conf
+
+# Judge0 phones home by default.
+JUDGE0_TELEMETRY_ENABLE=false
+
+REDIS_HOST=redis
+REDIS_PASSWORD=
+POSTGRES_HOST=db
+POSTGRES_DB=judge0
+POSTGRES_USER=judge0
+POSTGRES_PASSWORD=
+
+# --- Capacity -------------------------------------------------------------
+# Default queue is 100. One Submit = up to 20 queued jobs per chunk, so a few
+# contestants submitting at once would overflow it and get rejected.
+MAX_QUEUE_SIZE=1000
+# Parallel workers; default is 2 x vCPUs. Oversubscribing the CPU makes
+# measured run times noisy (false TLEs). Uncomment and set to your vCPU count.
+# COUNT=4
+
+# --- Lock-down ------------------------------------------------------------
+# This endpoint is public (the browser calls it directly), so switch off every
+# feature Sparx doesn't use. Callbacks in particular make the server issue
+# outbound HTTP requests to a URL the submitter chooses.
+ENABLE_CALLBACKS=false
+ENABLE_COMPILER_OPTIONS=false
+ENABLE_ADDITIONAL_FILES=false
+ENABLE_WAIT_RESULT=false
+ALLOW_ENABLE_NETWORK=false
+# Sparx sends cpu_time_limit=2; cap what anyone else can ask for.
+MAX_CPU_TIME_LIMIT=5
+MAX_WALL_TIME_LIMIT=10
